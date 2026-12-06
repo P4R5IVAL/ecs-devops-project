@@ -169,14 +169,4 @@ data "aws_route53_zone" "existing" {
   private_zone = false
 }
 
-resource "aws_route53_record" "labs" {
-  zone_id = data.aws_route53_zone.existing.zone_id
-  name    = "labs.p4r5iv4l.link"
-  type    = "A"
 
-  alias {
-    name                   = aws_lb.flask.dns_name
-    zone_id                = aws_lb.flask.zone_id
-    evaluate_target_health = false
-  }
-}
