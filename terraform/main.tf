@@ -58,7 +58,17 @@ resource "aws_ecs_task_definition" "flask" {
           containerPort = 8080
           protocol      = "tcp"
         }
-      ]
+      ] 
+
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = aws_cloudwatch_log_group.flask.name
+          "awslogs-region"        = "eu-west-2"
+          "awslogs-stream-prefix" = "flask"
+        }
+      }
+
     }
   ])
 }
@@ -138,7 +148,11 @@ resource "aws_ecs_service" "flask" {
   cluster         = aws_ecs_cluster.flask.id
   task_definition = aws_ecs_task_definition.flask.arn
   launch_type     = "FARGATE"
-  desired_count   = 0
+  desired_count   = 1
+
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 
   network_configuration {
     subnets = [
@@ -169,4 +183,9 @@ data "aws_route53_zone" "existing" {
   private_zone = false
 }
 
+
+resource "aws_cloudwatch_log_group" "flask" {
+  name              = "/ecs/flask-devops"
+  retention_in_days = 7
+}
 
